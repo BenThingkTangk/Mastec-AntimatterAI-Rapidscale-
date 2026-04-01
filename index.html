@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antimatter AI × RapidScale → MasTec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+/* ============================================================
+   ANTIMATTER AI DESIGN SYSTEM
+   ============================================================ */
+:root {
+  --background: #020202;
+  --foreground: #f6f6fd;
+  --accent: #696aac;
+  --primary: #3e3f7e;
+  --secondary: #a2a3e9;
+  --tertiary: #c7c8f2;
+  --lightaccent: #e3e3f8;
+  --w-main: 1500px;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Type scale */
+  --text-xs:   clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm:   clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg:   clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl:   clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-2xl:  clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+  --text-3xl:  clamp(2.5rem, 1rem + 4vw, 5rem);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 1536px) { :root { --w-main: calc(100% - 60px); } }
+@media (max-width: 640px)  { :root { --w-main: calc(100% - 40px); } }
+
+/* BASE RESET */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; scroll-padding-top: 80px; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--background);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-6);
+}
+.loader-watermark {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(3rem, 10vw, 9rem);
+  font-weight: 700; letter-spacing: -0.03em;
+  color: rgba(105,106,172,0.04);
+  white-space: nowrap; user-select: none; pointer-events: none;
+}
+.loader-counter {
+  font-size: clamp(4rem, 12vw, 10rem);
+  font-weight: 300; letter-spacing: -0.06em;
+  color: var(--foreground);
+  line-height: 1;
+}
+.loader-label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(246,246,253,0.4);
+}
+.loader-bar-track {
+  width: clamp(200px, 40vw, 400px);
+  height: 1px;
+  background: rgba(246,246,253,0.08);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.loader-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+  border-radius: var(--radius-full);
+  transition: width 0.05s linear;
+}
+#loader.done { opacity: 0; pointer-events: none; transition: opacity 0.6s ease 0.2s; }
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: var(--space-4) var(--space-8);
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background var(--transition), transform var(--transition);
+}
+nav.scrolled {
+  background: linear-gradient(to bottom, rgba(2,2,2,0.95), rgba(2,2,2,0.6));
+  backdrop-filter: blur(20px);
+}
+nav.hidden { transform: translateY(-100%); }
+
+.nav-logo {
+  display: flex; align-items: center; gap: var(--space-3);
+}
+.nav-logo-svg { width: 140px; height: auto; }
+.nav-divider { width: 1px; height: 24px; background: rgba(246,246,253,0.15); }
+.nav-partner { font-size: var(--text-xs); color: rgba(246,246,253,0.5); letter-spacing: 0.08em; text-transform: uppercase; }
+
+.nav-cta {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 10px 20px 10px 28px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(246,246,253,0.25);
+  background: rgba(2,2,2,0.2);
+  backdrop-filter: blur(12px);
+  font-size: var(--text-sm); font-weight: 500;
+  transition: border-color var(--transition), background var(--transition);
+}
+.nav-cta:hover { border-color: rgba(246,246,253,0.45); background: rgba(105,106,172,0.12); }
+.nav-cta-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-full);
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--transition);
+}
+.nav-cta:hover .nav-cta-icon { transform: rotate(45deg); }
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  padding: var(--space-24) var(--space-8) var(--space-20);
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: var(--background);
+}
+.hero-bg img {
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0.55;
+}
+.hero-glow {
+  position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(62,63,126,0.45) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: var(--w-main); width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(105,106,172,0.35);
+  background: rgba(105,106,172,0.08);
+  font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--secondary);
+  margin-bottom: var(--space-8);
+}
+.hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+.hero-eyebrow {
+  font-size: var(--text-sm); font-weight: 500;
+  color: rgba(246,246,253,0.45); letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: var(--space-5);
+}
+
+.hero-title {
+  font-size: var(--text-3xl);
+  font-weight: 300; letter-spacing: -0.04em; line-height: 1.05;
+  color: var(--foreground);
+  margin-bottom: var(--space-8);
+}
+.hero-title em { font-style: italic; font-weight: 700; color: var(--secondary); }
+.hero-title .accent-word { color: var(--tertiary); }
+
+.hero-subtitle {
+  font-size: var(--text-lg); font-weight: 300;
+  color: rgba(246,246,253,0.55);
+  max-width: 700px; margin-inline: auto;
+  margin-bottom: var(--space-12);
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-4);
+}
+.btn-primary {
+  background: linear-gradient(93.92deg, #8587e3 -13.51%, #4c4dac 40.91%, #696aac 113.69%);
+  box-shadow: 0px 0px 10px #696aac, inset 0px 0px 2px rgba(255,255,255,0.61);
+  padding: 14px 40px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm); font-weight: 600; color: white;
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+.btn-primary:hover {
+  box-shadow: 0px 0px 30px #696aac, inset 0px 0px 6.7px rgba(255,255,255,0.9);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  padding: 14px 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(246,246,253,0.2);
+  background: rgba(246,246,253,0.04);
+  font-size: var(--text-sm); font-weight: 500;
+  transition: border-color var(--transition), background var(--transition);
+}
+.btn-secondary:hover { border-color: rgba(246,246,253,0.4); background: rgba(246,246,253,0.08); }
+
+.hero-metrics {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-10);
+  margin-top: var(--space-16);
+  padding-top: var(--space-10);
+  border-top: 1px solid rgba(246,246,253,0.06);
+}
+.hero-metric { text-align: center; }
+.hero-metric-value {
+  font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--foreground), var(--secondary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1;
+}
+.hero-metric-label { font-size: var(--text-xs); color: rgba(246,246,253,0.4); margin-top: var(--space-2); letter-spacing: 0.05em; }
+
+/* ============================================================
+   SECTION BASE
+   ============================================================ */
+.section {
+  padding: clamp(var(--space-16), 8vw, var(--space-24)) 0;
+}
+.container {
+  max-width: var(--w-main);
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-5), 4vw, var(--space-12));
+}
+
+.section-tag {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(246,246,253,0.12);
+  background: rgba(246,246,253,0.04);
+  font-size: var(--text-xs); color: rgba(246,246,253,0.5); letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: var(--space-5);
+}
+
+.section-title {
+  font-size: var(--text-2xl); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1;
+  margin-bottom: var(--space-5);
+}
+.section-title em { font-style: italic; font-weight: 700; color: var(--secondary); }
+.section-title strong { font-weight: 700; }
+
+.section-subtitle {
+  font-size: var(--text-base); font-weight: 300;
+  color: rgba(246,246,253,0.5); max-width: 600px;
+  line-height: 1.75;
+}
+
+/* ============================================================
+   ANALYTICS SHOWCASE (from the screenshot)
+   ============================================================ */
+.analytics-showcase {
+  background: linear-gradient(135deg, rgba(62,63,126,0.15), rgba(105,106,172,0.05));
+  border: 1px solid rgba(105,106,172,0.25);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-8);
+  max-width: 580px;
+}
+.analytics-header {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid rgba(246,246,253,0.06);
+}
+.analytics-logo-mark {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+}
+.analytics-title-text { font-size: var(--text-sm); font-weight: 600; }
+.analytics-sub { font-size: var(--text-xs); color: rgba(246,246,253,0.4); }
+
+.analytics-scores {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.score-card {
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+}
+.score-card.sentiment { background: rgba(62,126,80,0.08); border: 1px solid rgba(62,126,80,0.18); }
+.score-card.intent { background: rgba(62,63,126,0.12); border: 1px solid rgba(105,106,172,0.2); }
+.score-label { font-size: var(--text-xs); color: rgba(246,246,253,0.5); display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.score-value { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.score-card.sentiment .score-value { color: #4ade80; }
+.score-card.intent .score-value { color: var(--secondary); }
+.score-qualifier { font-size: var(--text-xs); color: rgba(246,246,253,0.4); margin-top: var(--space-1); }
+
+.analytics-tones {
+  background: rgba(246,246,253,0.02);
+  border: 1px solid rgba(246,246,253,0.06);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.tones-title { font-size: var(--text-xs); font-weight: 600; color: rgba(246,246,253,0.6); margin-bottom: var(--space-3); letter-spacing: 0.05em; text-transform: uppercase; }
+.tone-row { display: flex; align-items: center; gap: var(--space-3); }
+.tone-name { font-size: var(--text-sm); color: var(--foreground); min-width: 80px; }
+.tone-bar-track { flex: 1; height: 4px; background: rgba(246,246,253,0.06); border-radius: var(--radius-full); }
+.tone-bar-fill { height: 100%; border-radius: var(--radius-full); background: linear-gradient(90deg, #f472b6, #ec4899); }
+.tone-score { font-size: var(--text-xs); color: rgba(246,246,253,0.4); min-width: 12px; text-align: right; }
+
+.analytics-intent {
+  background: rgba(246,246,253,0.02);
+  border: 1px solid rgba(246,246,253,0.06);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-5);
+}
+.intent-title { font-size: var(--text-xs); font-weight: 600; color: rgba(246,246,253,0.6); margin-bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-2); letter-spacing: 0.05em; text-transform: uppercase; }
+.intent-row { display: flex; align-items: center; gap: var(--space-3); }
+.intent-name { font-size: var(--text-sm); min-width: 90px; }
+.intent-pct { font-size: var(--text-xs); color: var(--secondary); font-weight: 600; }
+.intent-bar-track { flex: 1; height: 4px; background: rgba(246,246,253,0.06); border-radius: var(--radius-full); }
+.intent-bar-fill { height: 100%; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+/* ============================================================
+   LANE DIAGRAM
+   ============================================================ */
+.lane-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: stretch;
+  background: rgba(246,246,253,0.02);
+  border: 1px solid rgba(246,246,253,0.07);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+}
+.lane-col {
+  padding: var(--space-10);
+}
+.lane-col.rapidscale-col { background: rgba(30,40,80,0.3); }
+.lane-col.antimatter-col { background: rgba(62,63,126,0.15); }
+.lane-divider {
+  width: 1px; background: rgba(246,246,253,0.07);
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.lane-divider-badge {
+  position: absolute; top: 50%;
+  transform: translateY(-50%);
+  background: var(--background);
+  border: 1px solid rgba(105,106,172,0.35);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs); color: var(--secondary); white-space: nowrap;
+  font-weight: 600;
+}
+
+.lane-brand {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid rgba(246,246,253,0.06);
+}
+.lane-brand-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1rem;
+}
+.lane-brand-icon.rs { background: rgba(20,60,160,0.25); color: #5b8af8; border: 1px solid rgba(91,138,248,0.25); }
+.lane-brand-icon.am { background: rgba(105,106,172,0.25); color: var(--secondary); border: 1px solid rgba(162,163,233,0.25); }
+.lane-brand-name { font-size: var(--text-sm); font-weight: 700; }
+.lane-brand-role { font-size: var(--text-xs); color: rgba(246,246,253,0.4); }
+
+.lane-items { display: flex; flex-direction: column; gap: var(--space-3); }
+.lane-item {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  background: rgba(246,246,253,0.025);
+  border: 1px solid rgba(246,246,253,0.05);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+}
+.lane-item-icon { width: 18px; height: 18px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+.lane-item-text { color: rgba(246,246,253,0.7); line-height: 1.5; }
+.lane-item-text strong { color: var(--foreground); font-weight: 500; display: block; margin-bottom: 2px; }
+
+/* ============================================================
+   CHALLENGE CARDS
+   ============================================================ */
+.challenges-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px,100%), 1fr)); gap: var(--space-5);
+}
+.challenge-card {
+  background: rgba(246,246,253,0.025);
+  border: 1px solid rgba(246,246,253,0.07);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  transition: border-color var(--transition), transform var(--transition);
+}
+.challenge-card:hover { border-color: rgba(105,106,172,0.35); transform: translateY(-3px); }
+.challenge-card-img { width: 100%; height: 200px; object-fit: cover; opacity: 0.8; }
+.challenge-card-body { padding: var(--space-6); }
+.challenge-number {
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: var(--space-3);
+}
+.challenge-title { font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-4); letter-spacing: -0.02em; line-height: 1.3; }
+.challenge-description { font-size: var(--text-sm); color: rgba(246,246,253,0.5); line-height: 1.7; margin-bottom: var(--space-5); }
+.challenge-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tag {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(246,246,253,0.12);
+  background: rgba(246,246,253,0.04);
+  font-size: var(--text-xs); color: rgba(246,246,253,0.5);
+}
+.tag.accent { border-color: rgba(105,106,172,0.3); background: rgba(105,106,172,0.08); color: var(--secondary); }
+
+/* ============================================================
+   SOLUTION BREAKDOWN
+   ============================================================ */
+.solution-block {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+.solution-panel {
+  background: rgba(246,246,253,0.02);
+  border: 1px solid rgba(246,246,253,0.07);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-8);
+}
+.solution-panel.rs-panel { border-color: rgba(91,138,248,0.15); background: rgba(30,40,80,0.2); }
+.solution-panel.am-panel { border-color: rgba(105,106,172,0.2); background: rgba(62,63,126,0.1); }
+
+.solution-panel-header {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid rgba(246,246,253,0.06);
+}
+.panel-brand-chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.panel-brand-chip.rs { background: rgba(91,138,248,0.15); color: #5b8af8; border: 1px solid rgba(91,138,248,0.2); }
+.panel-brand-chip.am { background: rgba(105,106,172,0.2); color: var(--secondary); border: 1px solid rgba(105,106,172,0.3); }
+.panel-role { font-size: var(--text-xs); color: rgba(246,246,253,0.4); letter-spacing: 0.05em; }
+
+.solution-items { display: flex; flex-direction: column; gap: var(--space-4); }
+.solution-item {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+}
+.solution-item-dot {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+}
+.solution-item-dot.rs { background: rgba(91,138,248,0.15); color: #5b8af8; }
+.solution-item-dot.am { background: rgba(105,106,172,0.2); color: var(--secondary); }
+.solution-item-body { }
+.solution-item-title { font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-1); }
+.solution-item-desc { font-size: var(--text-sm); color: rgba(246,246,253,0.5); line-height: 1.6; }
+
+/* ============================================================
+   PHASE TABLE
+   ============================================================ */
+.phase-table-wrap {
+  background: rgba(246,246,253,0.02);
+  border: 1px solid rgba(246,246,253,0.07);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+}
+.phase-table { width: 100%; border-collapse: collapse; }
+.phase-table thead tr { border-bottom: 1px solid rgba(246,246,253,0.07); }
+.phase-table th {
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(246,246,253,0.4); text-align: left;
+}
+.phase-table td {
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-sm); color: rgba(246,246,253,0.75);
+  border-top: 1px solid rgba(246,246,253,0.04);
+  vertical-align: top;
+}
+.phase-table tr:hover td { background: rgba(246,246,253,0.02); }
+.phase-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(105,106,172,0.2); border: 1px solid rgba(105,106,172,0.3);
+  font-size: var(--text-xs); font-weight: 700; color: var(--secondary);
+}
+.phase-owner-chip {
+  display: inline-flex; padding: 2px var(--space-2);
+  border-radius: var(--radius-full); font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.phase-owner-chip.rs { background: rgba(91,138,248,0.12); color: #5b8af8; }
+.phase-owner-chip.am { background: rgba(105,106,172,0.15); color: var(--secondary); }
+.phase-owner-chip.both { background: rgba(162,163,233,0.1); color: var(--tertiary); }
+.phase-cell-title { font-weight: 600; color: var(--foreground); margin-bottom: 4px; }
+.phase-cell-desc { font-size: var(--text-xs); color: rgba(246,246,253,0.4); }
+
+/* ============================================================
+   ADDITIONAL VALUE CARDS
+   ============================================================ */
+.addons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+}
+.addon-card {
+  background: rgba(246,246,253,0.02);
+  border: 1px solid rgba(246,246,253,0.07);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  transition: border-color var(--transition), background var(--transition);
+}
+.addon-card:hover { border-color: rgba(105,106,172,0.3); background: rgba(105,106,172,0.05); }
+.addon-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-lg);
+  background: rgba(105,106,172,0.12); border: 1px solid rgba(105,106,172,0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--secondary); margin-bottom: var(--space-4);
+}
+.addon-title { font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-2); }
+.addon-desc { font-size: var(--text-sm); color: rgba(246,246,253,0.5); line-height: 1.6; }
+
+/* ============================================================
+   CTA SECTION
+   ============================================================ */
+.cta-section {
+  position: relative; overflow: hidden;
+  padding: clamp(var(--space-16), 10vw, var(--space-24)) 0;
+  text-align: center;
+}
+.cta-glow {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 300px;
+  background: var(--primary);
+  filter: blur(80px);
+  opacity: 0.35;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+.cta-inner { position: relative; z-index: 1; }
+.cta-title {
+  font-size: var(--text-2xl); font-weight: 300; letter-spacing: -0.04em;
+  margin-bottom: var(--space-5); line-height: 1.1;
+}
+.cta-title em { font-style: italic; font-weight: 700; color: var(--secondary); }
+.cta-subtitle { font-size: var(--text-base); color: rgba(246,246,253,0.5); margin-bottom: var(--space-10); max-width: 520px; margin-inline: auto; line-height: 1.7; }
+.cta-actions { display: flex; align-items: center; justify-content: center; gap: var(--space-4); flex-wrap: wrap; }
+.cta-contact {
+  margin-top: var(--space-8);
+  font-size: var(--text-sm); color: rgba(246,246,253,0.35);
+}
+.cta-contact a { color: var(--secondary); }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  border-top: 1px solid rgba(246,246,253,0.05);
+  padding: var(--space-10) 0;
+  position: relative; overflow: hidden;
+}
+.footer-horizon {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 150px;
+  background: var(--primary); filter: blur(60px); opacity: 0.2;
+}
+.footer-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.footer-logo { opacity: 0.6; }
+.footer-meta { font-size: var(--text-xs); color: rgba(246,246,253,0.25); }
+
+/* ============================================================
+   SCROLL ANIMATIONS
+   ============================================================ */
+.fade-in { opacity: 1; }
+@supports (animation-timeline: scroll()) {
+  .fade-in {
+    opacity: 0;
+    animation: reveal-fade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+}
+@keyframes reveal-fade { to { opacity: 1; } }
+
+.reveal-up { opacity: 1; }
+@supports (animation-timeline: scroll()) {
+  .reveal-up {
+    clip-path: inset(100% 0 0 0);
+    animation: reveal-clip linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+@keyframes reveal-clip { to { clip-path: inset(0 0 0 0); } }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .lane-grid { grid-template-columns: 1fr; }
+  .lane-divider { display: none; }
+  .solution-block { grid-template-columns: 1fr; }
+  .analytics-scores { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  nav { padding: var(--space-3) var(--space-4); }
+  .nav-cta span { display: none; }
+  .hero-title { letter-spacing: -0.02em; }
+  .hero-metrics { gap: var(--space-6); }
+  .phase-table th, .phase-table td { padding: var(--space-3) var(--space-4); }
+  .analytics-scores { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   STICKY NAV SECTIONS HIGHLIGHT
+   ============================================================ */
+.section-anchor { position: relative; }
+
+/* Divider */
+.section-divider {
+  height: 1px; background: rgba(246,246,253,0.05);
+  margin-inline: auto; max-width: var(--w-main);
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-watermark">ANTIMATTER AI</div>
+  <div class="loader-counter" id="loaderCounter">0</div>
+  <div class="loader-label">LOADING PARTNERSHIP BRIEF</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill" id="loaderBar"></div></div>
+</div>
+
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <!-- Antimatter AI SVG Logo -->
+    <svg class="nav-logo-svg" viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Antimatter AI">
+      <defs>
+        <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#8587e3"/>
+          <stop offset="100%" stop-color="#696aac"/>
+        </linearGradient>
+      </defs>
+      <!-- Icon Mark -->
+      <rect x="0" y="8" width="24" height="24" rx="5" fill="url(#logoGrad)"/>
+      <circle cx="12" cy="20" r="4" fill="none" stroke="white" stroke-width="1.5"/>
+      <circle cx="12" cy="20" r="1.5" fill="white"/>
+      <line x1="12" y1="8" x2="12" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="12" y1="27" x2="12" y2="32" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Wordmark -->
+      <text x="30" y="24" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#f6f6fd">Antimatter AI</text>
+    </svg>
+    <div class="nav-divider"></div>
+    <span class="nav-partner">× RapidScale</span>
+  </div>
+  <a href="#contact" class="nav-cta">
+    <span>Start Conversation</span>
+    <div class="nav-cta-icon">
+      <i data-lucide="arrow-up-right" style="width:14px;height:14px;color:white;"></i>
+    </div>
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/3ea35d66-154a-4da0-a2d4-af7ca02c14d0.png"
+         alt="Deep space atmospheric background with purple glows" width="1920" height="1080">
+  </div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Strategic Partnership Brief — Confidential
+    </div>
+    <p class="hero-eyebrow">Antimatter AI × RapidScale</p>
+    <h1 class="hero-title">
+      Powering <em>MasTec's</em><br>
+      <span class="accent-word">AI-Native</span> Operations
+    </h1>
+    <p class="hero-subtitle">
+      A complete managed AI operations platform — RapidScale brings the cloud foundation and 24/7 managed infrastructure. Antimatter AI delivers the intelligent application layer. Together, we take MasTec from field to NOC to C-suite with one unified AI-powered solution.
+    </p>
+    <div class="hero-actions">
+      <a href="#solution" class="btn-primary">Explore the Partnership</a>
+      <a href="#roadmap" class="btn-secondary">View Deal Roadmap →</a>
+    </div>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="hero-metric-value">72/100</div>
+        <div class="hero-metric-label">MasTec Buyer Intent</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-value">$1B+</div>
+        <div class="hero-metric-label">AI/Data Center Backlog</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-value">23%</div>
+        <div class="hero-metric-label">Comms Segment Growth</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-value">5</div>
+        <div class="hero-metric-label">Business Segments to Scale</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ANALYTICS SHOWCASE + INTRO -->
+<section class="section" id="analytics">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-16);align-items:center;">
+      <div class="fade-in">
+        <div class="section-tag"><i data-lucide="activity" style="width:11px;height:11px;"></i> Live Intelligence</div>
+        <h2 class="section-title">MasTec Is <em>Purchase Ready.</em><br>The Signal Is Clear.</h2>
+        <p class="section-subtitle">
+          Antimatter AI's real-time conversation intelligence platform — already live for RapidScale at thiscouldbeyour.com/rapidscale — shows MasTec at 72/100 Buyer Intent and in 100% Evaluation mode. This is the window.
+        </p>
+        <div style="margin-top:var(--space-8);display:flex;flex-direction:column;gap:var(--space-4);">
+          <div style="display:flex;gap:var(--space-3);align-items:flex-start;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(105,106,172,0.2);border:1px solid rgba(105,106,172,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <i data-lucide="check" style="width:11px;height:11px;color:#a2a3e9;"></i>
+            </div>
+            <div style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">
+              <strong style="color:var(--foreground);font-weight:600;">Top Emotional Tone: Curious</strong> — MasTec stakeholders are actively exploring, not just browsing.
+            </div>
+          </div>
+          <div style="display:flex;gap:var(--space-3);align-items:flex-start;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(105,106,172,0.2);border:1px solid rgba(105,106,172,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <i data-lucide="check" style="width:11px;height:11px;color:#a2a3e9;"></i>
+            </div>
+            <div style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">
+              <strong style="color:var(--foreground);font-weight:600;">Intent Distribution: 100% Evaluation</strong> — Every signal points to an organization ready to commit.
+            </div>
+          </div>
+          <div style="display:flex;gap:var(--space-3);align-items:flex-start;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(105,106,172,0.2);border:1px solid rgba(105,106,172,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <i data-lucide="check" style="width:11px;height:11px;color:#a2a3e9;"></i>
+            </div>
+            <div style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">
+              <strong style="color:var(--foreground);font-weight:600;">Sentiment: 55/100 Neutral</strong> — Not euphoric, not resistant. Open and evaluating. Perfect entry point.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fade-in" style="display:flex;justify-content:center;">
+        <div class="analytics-showcase">
+          <div class="analytics-header">
+            <div class="analytics-logo-mark">
+              <i data-lucide="trending-up" style="width:18px;height:18px;color:white;"></i>
+            </div>
+            <div>
+              <div class="analytics-title-text">Admin Analytics</div>
+              <div class="analytics-sub">Real-time conversation insights</div>
+            </div>
+          </div>
+          <div class="analytics-scores">
+            <div class="score-card sentiment">
+              <div class="score-label">
+                <i data-lucide="heart" style="width:11px;height:11px;color:#4ade80;"></i>
+                Sentiment
+              </div>
+              <div class="score-value">55<span style="font-size:1.2rem;opacity:0.5;">/100</span></div>
+              <div class="score-qualifier">Neutral</div>
+            </div>
+            <div class="score-card intent">
+              <div class="score-label">
+                <i data-lucide="target" style="width:11px;height:11px;color:#a2a3e9;"></i>
+                Buyer Intent
+              </div>
+              <div class="score-value">72<span style="font-size:1.2rem;opacity:0.5;">/100</span></div>
+              <div class="score-qualifier">Purchase Ready</div>
+            </div>
+          </div>
+          <div class="analytics-tones">
+            <div class="tones-title">Top Emotional Tones</div>
+            <div class="tone-row">
+              <span class="tone-name">Curious</span>
+              <div class="tone-bar-track"><div class="tone-bar-fill" style="width:100%;"></div></div>
+              <span class="tone-score">1</span>
+            </div>
+          </div>
+          <div class="analytics-intent">
+            <div class="intent-title">
+              <i data-lucide="bar-chart-2" style="width:11px;height:11px;"></i>
+              Intent Distribution
+            </div>
+            <div class="intent-row">
+              <span class="intent-name">Evaluation</span>
+              <div class="intent-bar-track"><div class="intent-bar-fill" style="width:100%;"></div></div>
+              <span class="intent-pct">100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- LANE CLARITY SECTION -->
+<section class="section" id="solution">
+  <div class="container">
+    <div class="fade-in" style="margin-bottom:var(--space-12);">
+      <div class="section-tag"><i data-lucide="layers" style="width:11px;height:11px;"></i> Partnership Architecture</div>
+      <h2 class="section-title">Two Clean Lanes.<br><em>Zero Overlap.</em></h2>
+      <p class="section-subtitle">
+        The partnership works because each company owns a distinct, complementary layer. RapidScale is the cloud floor. Antimatter AI is the intelligence ceiling. MasTec gets both in one integrated offering with clear accountability.
+      </p>
+    </div>
+
+    <div class="lane-grid fade-in">
+      <div class="lane-col rapidscale-col">
+        <div class="lane-brand">
+          <div class="lane-brand-icon rs">RS</div>
+          <div>
+            <div class="lane-brand-name">RapidScale</div>
+            <div class="lane-brand-role">Cloud & Managed Infrastructure Layer</div>
+          </div>
+        </div>
+        <div class="lane-items">
+          <div class="lane-item">
+            <i data-lucide="server" class="lane-item-icon" style="color:#5b8af8;"></i>
+            <div class="lane-item-text"><strong>24/7/365 NOC Operations</strong>Continuous monitoring, automated alerting, incident response across AWS, Azure & GCP.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="cloud" class="lane-item-icon" style="color:#5b8af8;"></i>
+            <div class="lane-item-text"><strong>Hybrid & Multi-Cloud Management</strong>Public, private, and hybrid cloud environments unified for MasTec's diverse business units.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="shield-check" class="lane-item-icon" style="color:#5b8af8;"></i>
+            <div class="lane-item-text"><strong>Compliance & Governance</strong>SOC2, HIPAA, PCI-DSS, ISO 27001 — audit-ready posture for regulated operations.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="database" class="lane-item-icon" style="color:#5b8af8;"></i>
+            <div class="lane-item-text"><strong>Data Platform Foundation</strong>ERP/IoT data ingestion pipelines, AWS Glue, Lake Formation, and data unification architecture.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="trending-down" class="lane-item-icon" style="color:#5b8af8;"></i>
+            <div class="lane-item-text"><strong>FinOps & Cost Optimization</strong>Continuous right-sizing, discount management, and cloud spend governance at enterprise scale.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane-divider">
+        <div class="lane-divider-badge">+ Together</div>
+      </div>
+
+      <div class="lane-col antimatter-col">
+        <div class="lane-brand">
+          <div class="lane-brand-icon am">AM</div>
+          <div>
+            <div class="lane-brand-name">Antimatter AI</div>
+            <div class="lane-brand-role">AI Application & Intelligence Layer</div>
+          </div>
+        </div>
+        <div class="lane-items">
+          <div class="lane-item">
+            <i data-lucide="bot" class="lane-item-icon"></i>
+            <div class="lane-item-text"><strong>Predictive Maintenance AI</strong>ATOM agents analyze IoT/telemetry from MasTec's field equipment, vehicles, and network assets to predict failures before they occur.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="mic" class="lane-item-icon"></i>
+            <div class="lane-item-text"><strong>Voice AI for Field Crews</strong>Hands-free, real-time AI troubleshooting assistant for technicians mid-repair — powered by OpenAI Realtime API.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="workflow" class="lane-item-icon"></i>
+            <div class="lane-item-text"><strong>Workflow Automation</strong>Intelligent ticket triage, work-order routing, and documentation generation trained on MasTec's operational playbooks.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="bar-chart-2" class="lane-item-icon"></i>
+            <div class="lane-item-text"><strong>Conversation & Intent Analytics</strong>Real-time sentiment scoring, buyer intent tracking, and stakeholder intelligence dashboards — already live for RapidScale.</div>
+          </div>
+          <div class="lane-item">
+            <i data-lucide="lock" class="lane-item-icon"></i>
+            <div class="lane-item-text"><strong>RBAC + IP Ownership</strong>MasTec owns all prompts, agents, and outputs. Zero model training on customer data. Full audit trails.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:var(--space-8);padding:var(--space-6);background:rgba(105,106,172,0.06);border:1px solid rgba(105,106,172,0.2);border-radius:var(--radius-xl);" class="fade-in">
+      <p style="font-size:var(--text-base);color:rgba(246,246,253,0.7);text-align:center;font-style:italic;line-height:1.7;">
+        "RapidScale brings the cloud foundation, governance, and 24/7 managed operations. Antimatter AI brings the intelligent application layer: AI agents, predictive models, voice systems, and real-time analytics. Together, we deliver AI-powered operations <strong style="color:var(--foreground);">from the data center to the field crew</strong> — all under one managed service umbrella."
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- MASTEC CHALLENGES -->
+<section class="section" id="challenges">
+  <div class="container">
+    <div class="fade-in" style="margin-bottom:var(--space-12);">
+      <div class="section-tag"><i data-lucide="crosshair" style="width:11px;height:11px;"></i> MasTec Business Challenges</div>
+      <h2 class="section-title">Three <em>Core Challenges.</em><br>One Unified Solution.</h2>
+      <p class="section-subtitle">
+        MasTec's operational transformation spans predictive intelligence, workflow automation, and managed AI infrastructure at scale. Each challenge has a clear owner in our joint solution.
+      </p>
+    </div>
+
+    <div class="challenges-grid fade-in">
+      <!-- Challenge 1 -->
+      <div class="challenge-card">
+        <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/fdf1e866-da6f-461d-b6f8-d93dd96c4da3.png"
+             alt="Field AI and predictive telemetry visualization" loading="lazy" width="800" height="400" class="challenge-card-img">
+        <div class="challenge-card-body">
+          <div class="challenge-number">Challenge 01</div>
+          <h3 class="challenge-title">Operational Optimization & Predictive Insights</h3>
+          <p class="challenge-description">Predictive maintenance from field telemetry, AI-assisted runbooks for NOC/field technicians, and anomaly detection to prevent unplanned downtime and costly truck rolls across all business units.</p>
+          <div class="challenge-tags">
+            <span class="tag accent">RS: Cloud Telemetry Ingestion</span>
+            <span class="tag accent">AM: Predictive AI Agents</span>
+            <span class="tag">Voice AI</span>
+            <span class="tag">MTTR Reduction</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge 2 -->
+      <div class="challenge-card">
+        <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/f401a972-fe81-4adc-b7c0-d329b4b5fd9b.png"
+             alt="Two-layer enterprise AI architecture" loading="lazy" width="800" height="400" class="challenge-card-img">
+        <div class="challenge-card-body">
+          <div class="challenge-number">Challenge 02</div>
+          <h3 class="challenge-title">Workflow Automation Across Hybrid Cloud</h3>
+          <p class="challenge-description">Automating ticket triage, work-order routing, and documentation generation across construction, engineering, and service workflows. Unifying ERP, project management, and IoT data into a governed AI analytics foundation.</p>
+          <div class="challenge-tags">
+            <span class="tag accent">RS: Hybrid Cloud Ops</span>
+            <span class="tag accent">AM: ATOM Automation</span>
+            <span class="tag">Oracle ERP</span>
+            <span class="tag">Data Unification</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge 3 -->
+      <div class="challenge-card" style="background:linear-gradient(135deg,rgba(62,63,126,0.1),rgba(105,106,172,0.05));">
+        <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/2f1646f2-7b6d-4a69-a27d-a75734d946a8.png"
+             alt="Enterprise AI governance and managed cloud security infrastructure visualization" loading="lazy" width="800" height="400" class="challenge-card-img">
+        <div class="challenge-card-body">
+          <div class="challenge-number">Challenge 03</div>
+          <h3 class="challenge-title">Managed AI & Cloud Services for Scale and Governance</h3>
+          <p class="challenge-description">Designing and operating secure cloud environments for AI workloads with performance, security, and compliance controls. Continuous optimization leveraging AI-powered insights for utilization, cost efficiency, and service quality.</p>
+          <div class="challenge-tags">
+            <span class="tag accent">RS: Secure Cloud Platform</span>
+            <span class="tag accent">AM: Model Governance</span>
+            <span class="tag">GPU Infra</span>
+            <span class="tag">MLOps</span>
+            <span class="tag">Zero Lock-in</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SOLUTION DEEP DIVE -->
+<section class="section" id="deep-dive">
+  <div class="container">
+    <div class="fade-in" style="margin-bottom:var(--space-12);">
+      <div class="section-tag"><i data-lucide="zap" style="width:11px;height:11px;"></i> Solution Deep Dive</div>
+      <h2 class="section-title">Challenge by Challenge:<br><em>Who Leads What.</em></h2>
+    </div>
+
+    <!-- Challenge 1 Solution -->
+    <div style="margin-bottom:var(--space-5);">
+      <div style="display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-6);" class="fade-in">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(105,106,172,0.2);border:1px solid rgba(105,106,172,0.3);display:flex;align-items:center;justify-content:center;font-size:var(--text-sm);font-weight:700;color:var(--secondary);">1</div>
+        <h3 style="font-size:var(--text-lg);font-weight:600;letter-spacing:-0.02em;">Operational Optimization & Predictive Insights</h3>
+      </div>
+      <div class="solution-block fade-in">
+        <div class="solution-panel rs-panel">
+          <div class="solution-panel-header">
+            <span class="panel-brand-chip rs">RapidScale</span>
+            <span class="panel-role">Infrastructure Layer</span>
+          </div>
+          <div class="solution-items">
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="server" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Cloud Reliability Platform</div>
+                <div class="solution-item-desc">24/7/365 NOC monitoring with custom runbooks, automated alerting, and incident response that incorporate AI-based anomaly detection from field telemetry.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="database" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Telemetry Data Architecture</div>
+                <div class="solution-item-desc">Design and operate the ingestion pipeline pulling data from fleet vehicles, field equipment, and network assets into governed cloud environments ready for AI inference.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="book-open" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Runbook Orchestration</div>
+                <div class="solution-item-desc">Custom runbook library and workflow orchestration enabling consistent remediation steps and reduced MTTR across all MasTec regions and business units.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="solution-panel am-panel">
+          <div class="solution-panel-header">
+            <span class="panel-brand-chip am">Antimatter AI</span>
+            <span class="panel-role">AI Application Layer</span>
+          </div>
+          <div class="solution-items">
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="activity" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">ATOM Predictive Maintenance Models</div>
+                <div class="solution-item-desc">IoT development practice with MQTT ingestion, stream processing, and edge AI pipelines deploying anomaly detection against real-time MasTec equipment telemetry.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="mic" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Voice AI Field Assistant</div>
+                <div class="solution-item-desc">Hands-free AI troubleshooting for field crews via ATOM voice agents (OpenAI Realtime API, Hume EVI, ElevenLabs) — no laptop needed in the field.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="brain" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">AI-Guided Runbook Agents</div>
+                <div class="solution-item-desc">Composable agents trained on MasTec's SOPs, service history, and equipment manuals providing NOC decision support and shortening mean time to repair.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge 2 Solution -->
+    <div style="margin-bottom:var(--space-5);">
+      <div style="display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-6);" class="fade-in">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(105,106,172,0.2);border:1px solid rgba(105,106,172,0.3);display:flex;align-items:center;justify-content:center;font-size:var(--text-sm);font-weight:700;color:var(--secondary);">2</div>
+        <h3 style="font-size:var(--text-lg);font-weight:600;letter-spacing:-0.02em;">Workflow Automation Across Hybrid Cloud</h3>
+      </div>
+      <div class="solution-block fade-in">
+        <div class="solution-panel rs-panel">
+          <div class="solution-panel-header">
+            <span class="panel-brand-chip rs">RapidScale</span>
+            <span class="panel-role">Infrastructure Layer</span>
+          </div>
+          <div class="solution-items">
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="cloud" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Multi-Cloud Operations</div>
+                <div class="solution-item-desc">AWS Premier Partner + Azure Expert MSP + Google Cloud Partner — unified management across MasTec's hybrid environment including Oracle ERP, Oracle HCM, and Oracle Field Service Cloud.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="layers" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Data Platform Build-Out</div>
+                <div class="solution-item-desc">AWS Glue, Lake Formation, Redshift, and Athena pipelines aggregating data from ERP, project management, asset management, and IoT systems into a governed cloud foundation.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="solution-panel am-panel">
+          <div class="solution-panel-header">
+            <span class="panel-brand-chip am">Antimatter AI</span>
+            <span class="panel-role">AI Application Layer</span>
+          </div>
+          <div class="solution-items">
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="ticket" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Ticket Triage & Work-Order Routing</div>
+                <div class="solution-item-desc">ATOM agents trained on historical work orders, equipment types, and crew availability to intelligently route tickets and dispatch MasTec crews with minimal manual intervention.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="file-text" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Auto-Documentation Generation</div>
+                <div class="solution-item-desc">Site reports, inspection summaries, and compliance documentation auto-generated from field voice inputs or structured telemetry — eliminating the documentation backlog.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="bar-chart" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">GTM Intelligence Layer</div>
+                <div class="solution-item-desc">Conversation analytics platform for MasTec's client-facing teams — buyer intent scoring, sentiment tracking, and stakeholder engagement signals to prioritize account management.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge 3 Solution -->
+    <div>
+      <div style="display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-6);" class="fade-in">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(105,106,172,0.2);border:1px solid rgba(105,106,172,0.3);display:flex;align-items:center;justify-content:center;font-size:var(--text-sm);font-weight:700;color:var(--secondary);">3</div>
+        <h3 style="font-size:var(--text-lg);font-weight:600;letter-spacing:-0.02em;">Managed AI & Cloud Services for Scale and Governance</h3>
+      </div>
+      <div class="solution-block fade-in">
+        <div class="solution-panel rs-panel">
+          <div class="solution-panel-header">
+            <span class="panel-brand-chip rs">RapidScale</span>
+            <span class="panel-role">Infrastructure + Governance</span>
+          </div>
+          <div class="solution-items">
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="shield-check" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Enterprise-Grade Compliance</div>
+                <div class="solution-item-desc">Annual audits for HIPAA, HITRUST CSF, PCI-DSS, SOC1, SOC2, and ISO 27001 — plus 400+ certified cloud engineers managing MasTec's regulated AI environments.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot rs"><i data-lucide="cpu" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">AI Workload Infrastructure</div>
+                <div class="solution-item-desc">GPU/compute configuration, model inference environments, network isolation, and VMware Cloud Foundation environments — 2025 VCF Partner of the Year.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="solution-panel am-panel">
+          <div class="solution-panel-header">
+            <span class="panel-brand-chip am">Antimatter AI</span>
+            <span class="panel-role">AI Governance Layer</span>
+          </div>
+          <div class="solution-items">
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="lock" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">RBAC + Full IP Ownership</div>
+                <div class="solution-item-desc">Every ATOM deployment includes role-based access control, audit logs, and zero-training guarantees. MasTec's operational data never trains third-party models.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="refresh-cw" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Model-Agnostic Runtime</div>
+                <div class="solution-item-desc">Swap model providers — OpenAI, Anthropic, open-source, on-prem — without changing product logic. No lock-in as the AI landscape evolves.</div>
+              </div>
+            </div>
+            <div class="solution-item">
+              <div class="solution-item-dot am"><i data-lucide="gauge" style="width:10px;height:10px;"></i></div>
+              <div class="solution-item-body">
+                <div class="solution-item-title">Continuous Model Optimization</div>
+                <div class="solution-item-desc">ATOM's MLOps practice covers model evals, guardrails, and monitoring — iteratively improving AI accuracy across all MasTec deployed agents over time.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ADDITIONAL VALUE -->
+<section class="section" id="addons">
+  <div class="container">
+    <div class="fade-in" style="margin-bottom:var(--space-12);">
+      <div class="section-tag"><i data-lucide="plus-circle" style="width:11px;height:11px;"></i> Additional Value</div>
+      <h2 class="section-title">RapidScale Capabilities<br><em>Beyond the Three Challenges.</em></h2>
+      <p class="section-subtitle">Capabilities that extend RapidScale's value to MasTec beyond the primary challenge areas — critical infrastructure for an enterprise of this scale.</p>
+    </div>
+    <div class="addons-grid fade-in">
+      <div class="addon-card">
+        <div class="addon-icon"><i data-lucide="cloud-lightning" style="width:18px;height:18px;"></i></div>
+        <div class="addon-title">Google Vertex AI Integration</div>
+        <div class="addon-desc">RapidScale's 50+ GCP professional certifications enable deployment of Google Vertex AI and machine learning services for operational efficiency and customer experience enhancements.</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-icon"><i data-lucide="hard-drive" style="width:18px;height:18px;"></i></div>
+        <div class="addon-title">Disaster Recovery as a Service</div>
+        <div class="addon-desc">DRaaS ensures MasTec's critical operational systems — field dispatch, project management, NOC — maintain uptime even during infrastructure failures. Essential for a $3.5B+ quarterly revenue enterprise.</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-icon"><i data-lucide="boxes" style="width:18px;height:18px;"></i></div>
+        <div class="addon-title">VMware Cloud Foundation</div>
+        <div class="addon-desc">RapidScale's Accelerated VMware Adoption Program helps MasTec maximize VCF investments in a consumption-based model for private cloud workloads. 2025 VCF Partner of the Year.</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-icon"><i data-lucide="network" style="width:18px;height:18px;"></i></div>
+        <div class="addon-title">SD-WAN & Microsoft 365 Management</div>
+        <div class="addon-desc">End-to-end SD-WAN and M365 management supporting MasTec's distributed workforce across construction sites, regional offices, and field operations nationwide.</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-icon"><i data-lucide="dollar-sign" style="width:18px;height:18px;"></i></div>
+        <div class="addon-title">FinOps & Cloud Cost Governance</div>
+        <div class="addon-desc">Dedicated FinOps specialists right-sizing resources, applying usage discounts, and proactively managing cloud spend — critical for an enterprise with cloud costs as a significant OpEx line.</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-icon"><i data-lucide="map-pin" style="width:18px;height:18px;"></i></div>
+        <div class="addon-title">Edge AI via Akamai/Linode</div>
+        <div class="addon-desc">Antimatter AI's Akamai/Linode partnership enables low-latency AI inference near MasTec's field operations, with data-residency boundaries for regional compliance and control.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="container">
+    <div class="fade-in" style="margin-bottom:var(--space-12);">
+      <div class="section-tag"><i data-lucide="map" style="width:11px;height:11px;"></i> Recommended Deal Structure</div>
+      <h2 class="section-title">Five Phases.<br><em>One Unified Rollout.</em></h2>
+      <p class="section-subtitle">A phased approach ensures each layer is properly established before building AI intelligence on top. Clear ownership at every stage — no ambiguity, no overlap.</p>
+    </div>
+    <div class="phase-table-wrap fade-in">
+      <table class="phase-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">Phase</th>
+            <th>Deliverable</th>
+            <th>Lead Owner</th>
+            <th style="min-width:200px;">What Gets Built</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="phase-num">1</span></td>
+            <td>
+              <div class="phase-cell-title">Discovery & Architecture</div>
+              <div class="phase-cell-desc">Weeks 1–4</div>
+            </td>
+            <td style="vertical-align:middle;">
+              <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;">
+                <span class="phase-owner-chip both">Both</span>
+              </div>
+            </td>
+            <td>Cloud assessment, AI readiness audit, hybrid architecture design tailored to MasTec's 5 business segments and existing Oracle stack.</td>
+          </tr>
+          <tr>
+            <td><span class="phase-num">2</span></td>
+            <td>
+              <div class="phase-cell-title">Data Foundation</div>
+              <div class="phase-cell-desc">Weeks 5–12</div>
+            </td>
+            <td style="vertical-align:middle;"><span class="phase-owner-chip rs">RapidScale Lead</span></td>
+            <td>Cloud data platform build-out, ERP/IoT ingestion pipelines, security/compliance setup (SOC2, HIPAA), governed data environments for AI workloads.</td>
+          </tr>
+          <tr>
+            <td><span class="phase-num">3</span></td>
+            <td>
+              <div class="phase-cell-title">AI Application Deployment</div>
+              <div class="phase-cell-desc">Weeks 10–20</div>
+            </td>
+            <td style="vertical-align:middle;"><span class="phase-owner-chip am">Antimatter AI Lead</span></td>
+            <td>Predictive maintenance agents, NOC AI assistants, voice AI for field crews, conversation analytics dashboard deployed on the RapidScale data foundation.</td>
+          </tr>
+          <tr>
+            <td><span class="phase-num">4</span></td>
+            <td>
+              <div class="phase-cell-title">Managed AI Operations</div>
+              <div class="phase-cell-desc">Ongoing from Week 16</div>
+            </td>
+            <td style="vertical-align:middle;">
+              <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;">
+                <span class="phase-owner-chip rs">RS: Infra</span>
+                <span class="phase-owner-chip am">AM: Models</span>
+              </div>
+            </td>
+            <td>Continuous NOC monitoring + AI model performance monitoring, cost optimization, model retraining, and iterative accuracy improvement across all deployed agents.</td>
+          </tr>
+          <tr>
+            <td><span class="phase-num">5</span></td>
+            <td>
+              <div class="phase-cell-title">Scale & Expand</div>
+              <div class="phase-cell-desc">Month 6+</div>
+            </td>
+            <td style="vertical-align:middle;"><span class="phase-owner-chip both">Joint</span></td>
+            <td>Expand use cases across all 5 MasTec segments: Communications, Clean Energy, Power Delivery, Oil & Gas, and Civil construction — full enterprise rollout.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- OUTCOMES SECTION -->
+<section class="section" id="outcomes">
+  <div class="container">
+    <!-- Hero Outcomes Banner -->
+    <div class="fade-in" style="position:relative;border-radius:var(--radius-2xl);overflow:hidden;margin-bottom:var(--space-12);">
+      <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/110e2163-c33d-4bf1-a39c-d31d9d608419.png"
+           alt="Enterprise AI outcomes revenue growth visualization" loading="lazy" width="1500" height="500"
+           style="width:100%;height:clamp(200px,30vw,420px);object-fit:cover;opacity:0.65;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(2,2,2,0.92) 0%,rgba(2,2,2,0.5) 60%,transparent 100%);display:flex;flex-direction:column;justify-content:center;padding:var(--space-10);">
+        <div class="section-tag" style="width:fit-content;margin-bottom:var(--space-5);"><i data-lucide="rocket" style="width:11px;height:11px;"></i> Full Rollout Outcomes</div>
+        <h2 class="section-title" style="max-width:700px;">What This <em>Means for MasTec</em><br>When Fully Deployed.</h2>
+        <p style="font-size:var(--text-base);color:rgba(246,246,253,0.55);max-width:560px;line-height:1.7;font-weight:300;">
+          Based on MasTec's $14.3B revenue base and documented enterprise AI outcomes across infrastructure, construction, and managed operations — here is the projected impact across every dimension of the business.
+        </p>
+      </div>
+    </div>
+
+    <!-- Top-Line Financial Impact -->
+    <div class="fade-in" style="margin-bottom:var(--space-10);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:var(--space-4);">
+        <!-- Revenue Growth -->
+        <div style="background:linear-gradient(135deg,rgba(62,63,126,0.18),rgba(105,106,172,0.06));border:1px solid rgba(105,106,172,0.25);border-radius:var(--radius-2xl);padding:var(--space-8);text-align:center;">
+          <div style="font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;letter-spacing:-0.04em;background:linear-gradient(135deg,var(--foreground),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;">+$857M</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);margin-top:var(--space-2);letter-spacing:0.06em;text-transform:uppercase;">Projected Annual Revenue Uplift</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.3);margin-top:var(--space-2);">~6% on $14.3B base · AI-driven firms grow 2.5× faster</div>
+        </div>
+        <!-- EBITDA Expansion -->
+        <div style="background:linear-gradient(135deg,rgba(74,222,128,0.07),rgba(62,63,126,0.05));border:1px solid rgba(74,222,128,0.18);border-radius:var(--radius-2xl);padding:var(--space-8);text-align:center;">
+          <div style="font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;letter-spacing:-0.04em;color:#4ade80;line-height:1;">+180bps</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);margin-top:var(--space-2);letter-spacing:0.06em;text-transform:uppercase;">EBITDA Margin Expansion</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.3);margin-top:var(--space-2);">From 8.1% → ~9.9% · ~$257M additional EBITDA annually</div>
+        </div>
+        <!-- Maintenance Cost Savings -->
+        <div style="background:linear-gradient(135deg,rgba(251,191,36,0.07),rgba(62,63,126,0.05));border:1px solid rgba(251,191,36,0.18);border-radius:var(--radius-2xl);padding:var(--space-8);text-align:center;">
+          <div style="font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;letter-spacing:-0.04em;color:#fbbf24;line-height:1;">25-30%</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);margin-top:var(--space-2);letter-spacing:0.06em;text-transform:uppercase;">Maintenance Cost Reduction</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.3);margin-top:var(--space-2);">AI predictive maintenance across MasTec's fleet & field assets</div>
+        </div>
+        <!-- Downtime Reduction -->
+        <div style="background:linear-gradient(135deg,rgba(96,165,250,0.07),rgba(62,63,126,0.05));border:1px solid rgba(96,165,250,0.18);border-radius:var(--radius-2xl);padding:var(--space-8);text-align:center;">
+          <div style="font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;letter-spacing:-0.04em;color:#60a5fa;line-height:1;">Up to 50%</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);margin-top:var(--space-2);letter-spacing:0.06em;text-transform:uppercase;">Unplanned Downtime Eliminated</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.3);margin-top:var(--space-2);">AI predictive models preventing failures before they occur</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Impact Cards Grid -->
+    <div class="fade-in" style="margin-bottom:var(--space-6);">
+      <h3 style="font-size:var(--text-lg);font-weight:600;letter-spacing:-0.02em;margin-bottom:var(--space-6);color:rgba(246,246,253,0.8);">Operational Impact — Line by Line</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:var(--space-4);">
+
+        <!-- MTTR -->
+        <div style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.07);border-radius:var(--radius-xl);padding:var(--space-6);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+            <div style="width:40px;height:40px;border-radius:var(--radius-lg);background:rgba(105,106,172,0.15);border:1px solid rgba(105,106,172,0.25);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="timer" style="width:18px;height:18px;color:#a2a3e9;"></i>
+            </div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.04em;color:var(--secondary);">40–60%</div>
+          </div>
+          <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2);">MTTR Reduction</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">AI-powered observability reduces mean time to repair by 40–60% across NOC and field operations. Enterprise AI teams resolve incidents in minutes instead of hours.</div>
+        </div>
+
+        <!-- Truck Roll Reduction -->
+        <div style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.07);border-radius:var(--radius-xl);padding:var(--space-6);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+            <div style="width:40px;height:40px;border-radius:var(--radius-lg);background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="truck" style="width:18px;height:18px;color:#fbbf24;"></i>
+            </div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.04em;color:#fbbf24;">35–75%</div>
+          </div>
+          <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2);">Fewer Unplanned Truck Rolls</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Predictive maintenance flags failures in advance, eliminating emergency dispatches. Each avoided truck roll saves MasTec $1,500–$3,000+ in labor and logistics per incident.</div>
+        </div>
+
+        <!-- Workflow Automation Productivity -->
+        <div style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.07);border-radius:var(--radius-xl);padding:var(--space-6);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+            <div style="width:40px;height:40px;border-radius:var(--radius-lg);background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.2);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="zap" style="width:18px;height:18px;color:#4ade80;"></i>
+            </div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.04em;color:#4ade80;">25–30%</div>
+          </div>
+          <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2);">Workflow Productivity Gain</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Organizations report 25–30% average productivity increase in automated processes. 95% report operational efficiency improvements, 87% see measurable business growth within one year.</div>
+        </div>
+
+        <!-- Error Reduction -->
+        <div style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.07);border-radius:var(--radius-xl);padding:var(--space-6);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+            <div style="width:40px;height:40px;border-radius:var(--radius-lg);background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.2);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="shield-off" style="width:18px;height:18px;color:#f87171;"></i>
+            </div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.04em;color:#f87171;">40–75%</div>
+          </div>
+          <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2);">Error Rate Reduction</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Automated ticket triage, work-order routing, and documentation generation cuts manual processing errors by 40–75% compared to current workflows across MasTec's back office.</div>
+        </div>
+
+        <!-- Asset Lifespan -->
+        <div style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.07);border-radius:var(--radius-xl);padding:var(--space-6);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+            <div style="width:40px;height:40px;border-radius:var(--radius-lg);background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="wrench" style="width:18px;height:18px;color:#a78bfa;"></i>
+            </div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.04em;color:#a78bfa;">20–40%</div>
+          </div>
+          <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2);">Equipment Lifespan Extension</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Predictive care extends equipment lifespan by 20–40%. For a fleet and asset base of MasTec's scale, this represents hundreds of millions in deferred CAPEX replacement costs.</div>
+        </div>
+
+        <!-- AI ROI Timeline -->
+        <div style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.07);border-radius:var(--radius-xl);padding:var(--space-6);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+            <div style="width:40px;height:40px;border-radius:var(--radius-lg);background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.2);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="clock" style="width:18px;height:18px;color:#22d3ee;"></i>
+            </div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.04em;color:#22d3ee;">12–18 mo</div>
+          </div>
+          <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2);">Full ROI Payback Timeline</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Industry benchmarks show 10:1 to 30:1 ROI within 12–18 months for AI-powered predictive maintenance deployments. Workflow automation delivers ROI within 12 months for 60% of organizations.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MasTec Specific Financial Context Bar -->
+    <div class="fade-in" style="background:rgba(246,246,253,0.02);border:1px solid rgba(246,246,253,0.06);border-radius:var(--radius-2xl);padding:var(--space-8);margin-bottom:var(--space-8);">
+      <h3 style="font-size:var(--text-base);font-weight:600;color:rgba(246,246,253,0.6);margin-bottom:var(--space-6);letter-spacing:0.04em;text-transform:uppercase;font-size:var(--text-xs);">MasTec Starting Point — Full Year 2025 Actuals</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:var(--space-6);">
+        <div>
+          <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--foreground);">$14.3B</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);margin-top:2px;">Record Full-Year Revenue</div>
+          <div style="font-size:10px;color:rgba(246,246,253,0.25);margin-top:2px;">+16% YoY</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--foreground);">$1.2B</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);margin-top:2px;">Record Adjusted EBITDA</div>
+          <div style="font-size:10px;color:rgba(246,246,253,0.25);margin-top:2px;">8.1% margin</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--foreground);">$19.0B</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);margin-top:2px;">18-Month Backlog</div>
+          <div style="font-size:10px;color:rgba(246,246,253,0.25);margin-top:2px;">+13% sequential</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--foreground);">$22.1B</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);margin-top:2px;">Market Capitalization</div>
+          <div style="font-size:10px;color:rgba(246,246,253,0.25);margin-top:2px;">NYSE: MTZ</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--foreground);">$3.48B</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);margin-top:2px;">Q1 2026 Revenue Guide</div>
+          <div style="font-size:10px;color:rgba(246,246,253,0.25);margin-top:2px;">Beat analyst est. by 8.7%</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--foreground);">5</div>
+          <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);margin-top:2px;">Business Segments</div>
+          <div style="font-size:10px;color:rgba(246,246,253,0.25);margin-top:2px;">All growing double-digits</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Big Impact Statement with Segment Breakdown -->
+    <div class="fade-in" style="background:linear-gradient(135deg,rgba(62,63,126,0.15),rgba(105,106,172,0.05));border:1px solid rgba(105,106,172,0.2);border-radius:var(--radius-2xl);padding:var(--space-10);">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-10);align-items:center;">
+        <div>
+          <h3 style="font-size:var(--text-xl);font-weight:300;letter-spacing:-0.03em;margin-bottom:var(--space-5);line-height:1.2;">Across All 5 Segments,<br><em style="font-weight:700;color:var(--secondary);">Every Number Moves.</em></h3>
+          <p style="font-size:var(--text-sm);color:rgba(246,246,253,0.5);line-height:1.75;margin-bottom:var(--space-6);">
+            Construction tech adopters with AI report 2.5× higher revenue growth and 2.4× higher productivity vs. non-AI peers. Each additional technology implemented adds a 1.14% revenue uplift. For MasTec at $14.3B, that's $163M per technology layer deployed.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:var(--space-3);">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);background:rgba(246,246,253,0.03);border-radius:var(--radius-lg);">
+              <span style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">Communications</span>
+              <span style="font-size:var(--text-xs);color:#4ade80;font-weight:600;background:rgba(74,222,128,0.08);padding:2px 8px;border-radius:var(--radius-full);">+23% YoY already</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);background:rgba(246,246,253,0.03);border-radius:var(--radius-lg);">
+              <span style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">Clean Energy & Infrastructure</span>
+              <span style="font-size:var(--text-xs);color:#60a5fa;font-weight:600;background:rgba(96,165,250,0.08);padding:2px 8px;border-radius:var(--radius-full);">Highest AI upside</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);background:rgba(246,246,253,0.03);border-radius:var(--radius-lg);">
+              <span style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">Power Delivery</span>
+              <span style="font-size:var(--text-xs);color:#a78bfa;font-weight:600;background:rgba(167,139,250,0.08);padding:2px 8px;border-radius:var(--radius-full);">IoT asset density</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);background:rgba(246,246,253,0.03);border-radius:var(--radius-lg);">
+              <span style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">Oil & Gas Pipeline</span>
+              <span style="font-size:var(--text-xs);color:#fbbf24;font-weight:600;background:rgba(251,191,36,0.08);padding:2px 8px;border-radius:var(--radius-full);">Predictive maint. ROI</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);background:rgba(246,246,253,0.03);border-radius:var(--radius-lg);">
+              <span style="font-size:var(--text-sm);color:rgba(246,246,253,0.65);">Civil Construction</span>
+              <span style="font-size:var(--text-xs);color:#f87171;font-weight:600;background:rgba(248,113,113,0.08);padding:2px 8px;border-radius:var(--radius-full);">Workflow automation</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+          <div style="background:rgba(2,2,2,0.4);border:1px solid rgba(105,106,172,0.2);border-radius:var(--radius-xl);padding:var(--space-6);">
+            <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:var(--space-3);">Investment Efficiency</div>
+            <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:#4ade80;line-height:1;margin-bottom:var(--space-2);">10:1 – 30:1</div>
+            <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Typical ROI multiple for enterprise AI predictive maintenance deployments within 12–18 months of full implementation.</div>
+          </div>
+          <div style="background:rgba(2,2,2,0.4);border:1px solid rgba(105,106,172,0.2);border-radius:var(--radius-xl);padding:var(--space-6);">
+            <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:var(--space-3);">Workforce Multiplier</div>
+            <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:var(--secondary);line-height:1;margin-bottom:var(--space-2);">66% of firms</div>
+            <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">Report significant productivity gains from AI. MasTec's ~40,000+ workforce can be re-focused from reactive administration to high-value project execution.</div>
+          </div>
+          <div style="background:rgba(2,2,2,0.4);border:1px solid rgba(105,106,172,0.2);border-radius:var(--radius-xl);padding:var(--space-6);">
+            <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:var(--space-3);">Strategic Moat</div>
+            <div style="font-size:var(--text-xl);font-weight:700;letter-spacing:-0.03em;color:#fbbf24;line-height:1;margin-bottom:var(--space-2);">2.5× Growth</div>
+            <div style="font-size:var(--text-xs);color:rgba(246,246,253,0.45);line-height:1.6;">AI-driven construction firms grow revenues 2.5× faster than non-AI peers. With $19B backlog and growing, MasTec with AI wins disproportionate share of the next wave.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="section-divider"></div>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-glow"></div>
+  <div class="container">
+    <div class="cta-inner fade-in">
+      <div class="section-tag" style="margin-inline:auto;width:fit-content;margin-bottom:var(--space-6);">
+        <i data-lucide="send" style="width:11px;height:11px;"></i> Let's Move Forward
+      </div>
+      <h2 class="cta-title">Ready to Build the<br><em>Future of MasTec Operations?</em></h2>
+      <p class="cta-subtitle">
+        MasTec is in 100% Evaluation mode with strong purchase intent. This is the moment for a structured joint proposal that demonstrates integrated value — not two separate point solutions.
+      </p>
+      <div class="cta-actions">
+        <a href="mailto:atom@antimatterai.com" class="btn-primary">
+          Contact Antimatter AI →
+        </a>
+        <a href="https://rapidscale.net" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+          Visit RapidScale ↗
+        </a>
+      </div>
+      <div class="cta-contact">
+        Antimatter AI · <a href="mailto:atom@antimatterai.com">atom@antimatterai.com</a> · Atlanta, GA · Serving clients globally
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-horizon"></div>
+  <div class="container">
+    <div class="footer-inner">
+      <svg class="footer-logo nav-logo-svg" viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Antimatter AI">
+        <defs>
+          <linearGradient id="logoGrad2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8587e3"/>
+            <stop offset="100%" stop-color="#696aac"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="8" width="24" height="24" rx="5" fill="url(#logoGrad2)"/>
+        <circle cx="12" cy="20" r="4" fill="none" stroke="white" stroke-width="1.5"/>
+        <circle cx="12" cy="20" r="1.5" fill="white"/>
+        <line x1="12" y1="8" x2="12" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="12" y1="27" x2="12" y2="32" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="30" y="24" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#f6f6fd">Antimatter AI</text>
+      </svg>
+      <div class="footer-meta">
+        Partnership Brief · Confidential · Antimatter AI × RapidScale → MasTec · 2026
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+// LOADER
+// ============================================================
+(function(){
+  const counter = document.getElementById('loaderCounter');
+  const bar = document.getElementById('loaderBar');
+  const loader = document.getElementById('loader');
+  let count = 0;
+  const interval = setInterval(() => {
+    count += Math.floor(Math.random() * 4) + 1;
+    if(count >= 100) { count = 100; clearInterval(interval); }
+    counter.textContent = count;
+    bar.style.width = count + '%';
+    if(count === 100) {
+      setTimeout(() => {
+        loader.classList.add('done');
+        setTimeout(() => { loader.style.display = 'none'; }, 800);
+      }, 300);
+    }
+  }, 30);
+})();
+
+// ============================================================
+// LUCIDE ICONS
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+});
+
+// ============================================================
+// NAVBAR SCROLL BEHAVIOR
+// ============================================================
+(function(){
+  const nav = document.getElementById('navbar');
+  let lastScroll = 0;
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    if(scrollY > 80) { nav.classList.add('scrolled'); } else { nav.classList.remove('scrolled'); }
+    if(scrollY > lastScroll && scrollY > 200) { nav.classList.add('hidden'); }
+    else { nav.classList.remove('hidden'); }
+    lastScroll = scrollY;
+  }, { passive: true });
+})();
+
+// ============================================================
+// ANIMATED COUNTER FOR METRICS
+// ============================================================
+function animateCounter(el, target, suffix) {
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current += step;
+    if(current >= target) { current = target; clearInterval(timer); }
+    el.textContent = (Number.isInteger(target) ? Math.floor(current) : Math.round(current * 10)/10) + suffix;
+  }, 16);
+}
+
+// Observe metrics
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      const metrics = entry.target.querySelectorAll('.hero-metric-value');
+      // Just trigger icon recreation if needed
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+const heroSection = document.querySelector('.hero-metrics');
+if(heroSection) observer.observe(heroSection);
+
+// Re-run lucide after DOM updates
+window.addEventListener('load', () => {
+  if(window.lucide) lucide.createIcons();
+});
+</script>
+</body>
+</html>
